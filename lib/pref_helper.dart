@@ -132,6 +132,15 @@ extension PrefHelperExtension on SharedPreferences {
     setBool('sniff', enable);
   }
 
+  /// Close existing sessions when filtered handlers change (node switch / filter edit).
+  bool get interruptSessionsOnHandlerChange {
+    return getBool('interruptSessionsOnHandlerChange') ?? true;
+  }
+
+  void setInterruptSessionsOnHandlerChange(bool enable) {
+    setBool('interruptSessionsOnHandlerChange', enable);
+  }
+
   // return either a string or a RouteMode
   String? get routingMode {
     return _customRoutingMode;

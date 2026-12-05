@@ -107,6 +107,8 @@ class AdvancedScreen extends StatelessWidget {
             const Divider(),
             const SniffSetting(),
             const Divider(),
+            const InterruptSessionsOnHandlerChangeSetting(),
+            const Divider(),
             const FallbackSetting(),
             const Divider(),
             const ChangeDomainToIpSetting(),
@@ -191,6 +193,76 @@ class _SniffSettingState extends State<SniffSetting> {
               ),
               Switch(value: _sniffing, onChanged: _toggleSniffing),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class InterruptSessionsOnHandlerChangeSetting extends StatefulWidget {
+  const InterruptSessionsOnHandlerChangeSetting({super.key});
+
+  @override
+  State<InterruptSessionsOnHandlerChangeSetting> createState() =>
+      _InterruptSessionsOnHandlerChangeSettingState();
+}
+
+class _InterruptSessionsOnHandlerChangeSettingState
+    extends State<InterruptSessionsOnHandlerChangeSetting> {
+  bool _enabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _enabled = context
+        .read<SharedPreferences>()
+        .interruptSessionsOnHandlerChange;
+  }
+
+  void _toggle(bool value) async {
+    context.read<SharedPreferences>().setInterruptSessionsOnHandlerChange(
+      value,
+    );
+    setState(() {
+      _enabled = value;
+    });
+    try {
+      await context.read<XController>().restart();
+    } catch (e) {
+      logger.e(
+        'Failed to apply interruptSessionsOnHandlerChange',
+        error: e,
+      );
+      snack(e.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 10, left: 16, right: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.interruptSessionsOnHandlerChange,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              const Gap(10),
+              Switch(value: _enabled, onChanged: _toggle),
+            ],
+          ),
+          const Gap(6),
+          Text(
+            l10n.interruptSessionsOnHandlerChangeDesc,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),

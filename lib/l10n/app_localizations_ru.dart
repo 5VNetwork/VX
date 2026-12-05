@@ -1342,6 +1342,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sniff => 'Sniff';
 
   @override
+  String get interruptSessionsOnHandlerChange => 'Close connections on node switch';
+
+  @override
+  String get interruptSessionsOnHandlerChangeDesc => 'When you switch nodes or the filtered node list changes, immediately close existing connections that used nodes no longer in the list.';
+
+  @override
   String get proxyShareDesc => 'Enable HTTP and SOCKS inbound after VPN starts, so that other devices in the local network can access the internet through this machine. The inbound name is \"proxyShare\", which you can use in rules.';
 
   @override

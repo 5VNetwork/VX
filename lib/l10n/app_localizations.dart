@@ -2503,6 +2503,18 @@ abstract class AppLocalizations {
   /// **'Sniff'**
   String get sniff;
 
+  /// No description provided for @interruptSessionsOnHandlerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Close connections on node switch'**
+  String get interruptSessionsOnHandlerChange;
+
+  /// No description provided for @interruptSessionsOnHandlerChangeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When you switch nodes or the filtered node list changes, immediately close existing connections that used nodes no longer in the list.'**
+  String get interruptSessionsOnHandlerChangeDesc;
+
   /// No description provided for @proxyShareDesc.
   ///
   /// In en, this message translates to:

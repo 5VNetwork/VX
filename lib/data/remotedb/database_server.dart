@@ -18,16 +18,22 @@ import 'package:grpc/service_api.dart';
 import 'package:tm/protos/vx/common/geo/geo.pb.dart';
 import 'package:vx/data/remotedb/db.pbgrpc.dart';
 import 'package:vx/data/database.dart';
+import 'package:vx/data/database_provider.dart';
 import 'package:drift/drift.dart';
 import 'package:vx/utils/logger.dart';
 
 class DatabaseServer extends DbServiceBase {
-  DatabaseServer({required this.database});
+  /// Test / direct use: fixed database instance.
+  DatabaseServer(AppDatabase database) : _databaseGetter = (() => database);
 
-  late AppDatabase database;
-  void setDatabase(AppDatabase database) {
-    this.database = database;
-  }
+  /// Production: always reads the current DB from [provider] so backup restore
+  /// / recovery that calls [DatabaseProvider.setDatabase] is visible to gRPC.
+  DatabaseServer.fromProvider(DatabaseProvider provider)
+    : _databaseGetter = (() => provider.database);
+
+  final AppDatabase Function() _databaseGetter;
+
+  AppDatabase get database => _databaseGetter();
 
   @override
   Future<DbOutboundHandler> getHandler(
@@ -50,9 +56,12 @@ class DatabaseServer extends DbServiceBase {
     GetBatchedHandlersRequest request,
   ) async {
     logger.d('getBatchedHandlers: ${request.batchSize}, ${request.offset}');
-    final handlers = await (database.select(
-      database.outboundHandlers,
-    )..limit(request.batchSize, offset: request.offset)).get();
+    // Must match vx-core xsqlite.Database.GetBatchedHandlers (ORDER BY id ASC).
+    // Unordered OFFSET pagination can skip/dupe rows and miss the selected node.
+    final handlers = await (database.select(database.outboundHandlers)
+          ..orderBy([(t) => OrderingTerm.asc(t.id)])
+          ..limit(request.batchSize, offset: request.offset))
+        .get();
 
     final dbHandlers = handlers.map(_convertToDbOutboundHandler).toList();
     return DbHandlers(handlers: dbHandlers);

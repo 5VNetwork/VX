@@ -689,7 +689,7 @@ class XController implements MessageFlutterApi {
       _dbServer!.shutdown();
     }
     _dbServer = Server.create(
-      services: [DatabaseServer(database: _databaseProvider.database)],
+      services: [DatabaseServer.fromProvider(_databaseProvider)],
       interceptors: [_grpcAuthInterceptor],
     );
 
@@ -1241,7 +1241,6 @@ class XController implements MessageFlutterApi {
   }
 
   void handlerAdded() async {
-    await notifyHandlerChange();
     if (_androidUseRemoteDb()) {
       await _syncHandlersToCore(
         storeChange: ChangeHandlerStoreRequest(
@@ -1250,6 +1249,7 @@ class XController implements MessageFlutterApi {
         ),
       );
     }
+    await notifyHandlerChange();
     await _replaceNodeSet();
   }
 
@@ -1262,7 +1262,9 @@ class XController implements MessageFlutterApi {
   }
 
   Future<void> handlerSelectedChange() async {
-    await notifyHandlerChange();
+    // HandlerStore must be updated before NotifyHandlerChange: on Android remote
+    // DB, selectors may fall back to the store, and a notify-before-sync leaves
+    // them reading a stale Selected snapshot with no follow-up reload.
     if (_androidUseRemoteDb()) {
       await _syncHandlersToCore(
         storeChange: ChangeHandlerStoreRequest(
@@ -1271,21 +1273,21 @@ class XController implements MessageFlutterApi {
         ),
       );
     }
+    await notifyHandlerChange();
   }
 
   Future<void> handlersRemoved(List<int> ids) async {
-    await notifyHandlerChange();
     if (_androidUseRemoteDb()) {
       final tags = ids.map((id) => '$id').toList();
       await _syncHandlersToCore(
         storeChange: ChangeHandlerStoreRequest(tags: tags),
       );
     }
+    await notifyHandlerChange();
     await _replaceNodeSet();
   }
 
   void handlerUpdated(OutboundHandler handler) async {
-    await notifyHandlerChange();
     if (_androidUseRemoteDb()) {
       await _syncHandlersToCore(
         storeChange: ChangeHandlerStoreRequest(
@@ -1294,11 +1296,11 @@ class XController implements MessageFlutterApi {
         ),
       );
     }
+    await notifyHandlerChange();
     await _replaceNodeSet();
   }
 
   void subscriptionUpdated() async {
-    await notifyHandlerChange();
     if (_androidUseRemoteDb()) {
       await _syncHandlersToCore(
         storeChange: ChangeHandlerStoreRequest(
@@ -1307,6 +1309,7 @@ class XController implements MessageFlutterApi {
         ),
       );
     }
+    await notifyHandlerChange();
     await _replaceNodeSet();
   }
 

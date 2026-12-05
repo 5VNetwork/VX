@@ -286,6 +286,8 @@ class XConfigHelper {
       sessionStats: true,
       changeDomainToIpv6: _persistentStateRepo.changeDomainToIpv6,
       changeDomainToIpv4: _persistentStateRepo.changeDomainToIpv4,
+      interruptSessionsOnHandlerChange:
+          _persistentStateRepo.interruptSessionsOnHandlerChange,
     );
     return config;
   }

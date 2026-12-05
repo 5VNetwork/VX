@@ -1292,6 +1292,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sniff => '嗅探';
 
   @override
+  String get interruptSessionsOnHandlerChange => '切换节点时关闭旧连接';
+
+  @override
+  String get interruptSessionsOnHandlerChangeDesc => '切换节点或筛选节点列表变化时，立即关闭仍使用已不在列表中节点的现有连接。';
+
+  @override
   String get proxyShareDesc => '启动VPN后开启HTTP和SOCKS入站，以使局域网内其他设备通过本机上网。（入站名称为“proxyShare”）';
 
   @override
