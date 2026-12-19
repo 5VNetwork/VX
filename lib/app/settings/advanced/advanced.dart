@@ -128,6 +128,8 @@ class AdvancedScreen extends StatelessWidget {
             const SystemProxySetting(),
             const Divider(),
             const RejectQuicHysteriaSetting(),
+            const Divider(),
+            const HijackAllDnsSetting(),
             if (Platform.isAndroid) ...[
               const Divider(),
               const DisableCoreDatabaseSetting(),
@@ -811,6 +813,71 @@ class _RejectQuicHysteriaSettingState extends State<RejectQuicHysteriaSetting> {
   }
 }
 
+class HijackAllDnsSetting extends StatefulWidget {
+  const HijackAllDnsSetting({super.key});
+
+  @override
+  State<HijackAllDnsSetting> createState() => _HijackAllDnsSettingState();
+}
+
+class _HijackAllDnsSettingState extends State<HijackAllDnsSetting> {
+  late bool _enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _enabled = context.read<SharedPreferences>().hijackAllDns;
+  }
+
+  Future<void> _onChanged(bool value) async {
+    if (value == _enabled) return;
+    setState(() => _enabled = value);
+    final prefs = context.read<SharedPreferences>();
+    prefs.setHijackAllDns(value);
+    try {
+      // Part of the core config, so restart to apply.
+      await context.read<XController>().restart();
+    } catch (e) {
+      logger.e('setHijackAllDns error', error: e);
+      if (mounted) setState(() => _enabled = !value);
+      prefs.setHijackAllDns(!value);
+      snack(e.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 10, left: 16, right: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.hijackAllDns,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              const Gap(10),
+              Switch(value: _enabled, onChanged: _onChanged),
+            ],
+          ),
+          const Gap(5),
+          Text(
+            AppLocalizations.of(context)!.hijackAllDnsDesc,
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class DisableCoreDatabaseSetting extends StatefulWidget {
   const DisableCoreDatabaseSetting({super.key});
 
@@ -1022,6 +1089,7 @@ class DialerSetting extends StatefulWidget {
 class _DialerSettingState extends State<DialerSetting> {
   late final SharedPreferences _pref;
   late final TextEditingController _directDialingTimeoutController;
+  late final TextEditingController _directFallbackIntervalController;
   late final TextEditingController _globalDialTimeoutController;
 
   @override
@@ -1031,6 +1099,9 @@ class _DialerSettingState extends State<DialerSetting> {
     _directDialingTimeoutController = TextEditingController(
       text: '${_pref.directDialingTimeout}',
     );
+    _directFallbackIntervalController = TextEditingController(
+      text: '${_pref.directFallbackInterval}',
+    );
     _globalDialTimeoutController = TextEditingController(
       text: '${_pref.globalDialTimeout}',
     );
@@ -1039,6 +1110,7 @@ class _DialerSettingState extends State<DialerSetting> {
   @override
   void dispose() {
     _directDialingTimeoutController.dispose();
+    _directFallbackIntervalController.dispose();
     _globalDialTimeoutController.dispose();
     super.dispose();
   }
@@ -1064,6 +1136,29 @@ class _DialerSettingState extends State<DialerSetting> {
             ),
             onChanged: (value) {
               _pref.setDirectDialingTimeout(int.parse(value));
+            },
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          ),
+        ),
+        const Gap(10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: TextField(
+            controller: _directFallbackIntervalController,
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!.directFallbackInterval,
+              helperText: AppLocalizations.of(
+                context,
+              )!.directFallbackIntervalHint,
+              helperMaxLines: 5,
+              border: const OutlineInputBorder(),
+              suffixText: 's',
+            ),
+            onChanged: (value) {
+              _pref.setDirectFallbackInterval(
+                value.isEmpty ? 0 : int.parse(value),
+              );
             },
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],

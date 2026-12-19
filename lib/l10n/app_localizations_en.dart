@@ -1590,6 +1590,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dnsRuleNameCnProxyFake => 'CN Mode Proxy Domains(A/AAAA)';
 
   @override
+  String get dnsRuleNameAllDomainFake => 'All Domains(A/AAAA)';
+
+  @override
   String get dnsRuleNameCnProxy => 'CN Mode Proxy Domains';
 
   @override
@@ -1890,6 +1893,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disableCoreDatabaseDesc => 'Core does not share database with UI. Turn this on if database corruption happens.';
+
+  @override
+  String get hijackAllDns => 'Hijack All DNS Queries';
+
+  @override
+  String get hijackAllDnsDesc => 'Handle all DNS queries, not only the ones sent to the default DNS servers of the network interface. Reconnects the VPN';
 
   @override
   String get bindToDefaultNic => 'Bind to default network';
@@ -2658,6 +2667,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directDialingTimeoutHint => 'The dial timeout for direct connection. If failed to establish TCP connection within this timeout, the connection will fail.';
+
+  @override
+  String get directFallbackInterval => 'Direct Fallback Interval';
+
+  @override
+  String get directFallbackIntervalHint => 'If a direct connection to an IP has not been established within this interval, the sniffed domain is also dialed and whichever connects first is used. 0 disables. Takes effect after reconnecting.';
 
   @override
   String get globalDialTimeout => 'Global Dial Timeout';

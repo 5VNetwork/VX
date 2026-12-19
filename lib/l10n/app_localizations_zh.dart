@@ -1540,6 +1540,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dnsRuleNameCnProxyFake => 'CN模式代理域名A/AAAA';
 
   @override
+  String get dnsRuleNameAllDomainFake => '全部域名A/AAAA';
+
+  @override
   String get dnsRuleNameCnProxy => 'CN模式代理域名';
 
   @override
@@ -1840,6 +1843,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get disableCoreDatabaseDesc => '核心不再与UI共享数据库。如果你遇到了数据库损坏的问题，请开启此选项';
+
+  @override
+  String get hijackAllDns => '劫持所有DNS查询';
+
+  @override
+  String get hijackAllDnsDesc => '处理所有DNS查询，而不仅是发往网卡默认DNS服务器的查询。切换后会重新连接';
 
   @override
   String get bindToDefaultNic => '绑定默认网卡';
@@ -2608,6 +2617,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get directDialingTimeoutHint => '直连拨号超时时间。如果在拨号超时时间内无法与目的地建立TCP连接，则连接失败。';
+
+  @override
+  String get directFallbackInterval => '直连回退间隔';
+
+  @override
+  String get directFallbackIntervalHint => '直连IP在此间隔内未建立连接时，同时拨号嗅探到的域名，使用先连上的连接。0表示关闭。重新连接后生效。';
 
   @override
   String get globalDialTimeout => '节点拨号超时时间';

@@ -198,7 +198,11 @@ class XConfigHelper {
         o.HandlerConfig(
           outbound: o.OutboundHandlerConfig(
             tag: 'direct',
-            protocol: Any.pack(FreedomConfig()),
+            protocol: Any.pack(FreedomConfig(
+              // proto field is in milliseconds; 0 disables fallback dialing
+              fallbackInterval:
+                  _persistentStateRepo.directFallbackInterval * 1000,
+            )),
             domainStrategy: o.DomainStrategy.Speed,
             transport: TransportConfig(
               socket: SocketConfig(
@@ -560,10 +564,16 @@ class XConfigHelper {
   }
 
   static final fakednsPools = [
-    FakeDnsServer_PoolConfig(cidr: '198.18.0.0/15', lruSize: 65535),
-    FakeDnsServer_PoolConfig(cidr: 'fc00::/18', lruSize: 65535),
+    FakeDnsServer_PoolConfig(
+      cidr: '198.18.0.0/15',
+      lruSize: 65535,
+    ),
+    FakeDnsServer_PoolConfig(
+      cidr: '2001:2::/48',
+      lruSize: 65535,
+    )
   ];
-
+  
   /// When any domain of outbound tag is not resolved by the first two clients,
   /// the dns request will go proxy, and the proxy outbound might do a dns lookup again,
   /// the new lookup request will be handled again by the proxy outbound, which is a loop
@@ -742,15 +752,21 @@ class XConfigHelper {
         .filter((e) => e.name.equals(mode))
         .getSingle();
     final tunSubnetCidrs = _tunSubnetCidrs();
+    // If hijackAllDns, every dns query entering the tun is handled by the dns
+    // handler (empty dstCidrs matches any destination). Otherwise only queries
+    // sent to the tun's default dns servers are; others are routed normally.
+    final dnsDstCidrs = _persistentStateRepo.hijackAllDns
+        ? <String>[]
+        : [
+            '${_persistentStateRepo.tunDns4}/32',
+            '${_persistentStateRepo.tunDns6}/128',
+          ];
     routerConfig = RouterConfig(
       rules: [
         RuleConfig(
           ruleName: 'default-dns go dns handler',
           inboundTags: [_tunTag],
-          dstCidrs: [
-            '${_persistentStateRepo.tunDns4}/32',
-            '${_persistentStateRepo.tunDns6}/128',
-          ],
+          dstCidrs: dnsDstCidrs,
           dstPortRanges: [PortRange(from: 53, to: 53)],
           outboundTag: _dnsTag,
         ),
@@ -768,10 +784,7 @@ class XConfigHelper {
           ),
         RuleConfig(
           ruleName: 'reject default dns over tls',
-          dstCidrs: [
-            '${_persistentStateRepo.tunDns4}/32',
-            '${_persistentStateRepo.tunDns6}/128',
-          ],
+          dstCidrs: dnsDstCidrs,
           dstPortRanges: [PortRange(from: 853, to: 853)],
         ),
         ...ruleConfig.routerConfig.rules,

@@ -1590,6 +1590,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dnsRuleNameCnProxyFake => 'Прокси-домены в режиме CN (A/AAAA)';
 
   @override
+  String get dnsRuleNameAllDomainFake => 'Все домены (A/AAAA)';
+
+  @override
   String get dnsRuleNameCnProxy => 'Прокси-домены в режиме CN';
 
   @override
@@ -1890,6 +1893,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get disableCoreDatabaseDesc => 'Ядро не использует базу данных. Только UI использует базу данных. Включите при повреждении базы данных.';
+
+  @override
+  String get hijackAllDns => 'Перехватывать все DNS-запросы';
+
+  @override
+  String get hijackAllDnsDesc => 'Обрабатывать все DNS-запросы, а не только отправленные на DNS-серверы сетевого интерфейса по умолчанию. VPN будет переподключён';
 
   @override
   String get bindToDefaultNic => 'Привязка к сети по умолчанию';
@@ -2660,6 +2669,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get directDialingTimeoutHint => 'The dial timeout for direct connection. If failed to establish TCP connection within this timeout, the connection will fail. Shorter dial timeout means faster fallback.';
+
+  @override
+  String get directFallbackInterval => 'Интервал резервного прямого подключения';
+
+  @override
+  String get directFallbackIntervalHint => 'Если прямое подключение к IP не установлено за этот интервал, параллельно выполняется подключение к определённому домену, используется то, что подключится первым. 0 — отключено. Вступает в силу после переподключения.';
 
   @override
   String get globalDialTimeout => 'Global Dial Timeout';

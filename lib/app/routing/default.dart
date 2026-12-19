@@ -810,9 +810,9 @@ enum DefaultRouteMode {
         return [
           DnsRuleConfig(
             dnsServerName: dnsServerFake,
-            ruleName: al.dnsRuleNameGfwProxyFake,
+            ruleName: al.dnsRuleNameAllDomainFake,
             includedTypes: [DnsType.DnsType_A, DnsType.DnsType_AAAA],
-            domainTags: [al.gfwModeProxyDomains, '!${al.cnExcludeGfwDomains}'],
+            // domainTags: [al.gfwModeProxyDomains, '!${al.cnExcludeGfwDomains}'],
           ),
           DnsRuleConfig(
             ruleName: al.dnsRuleNameGfwProxy,
@@ -864,9 +864,9 @@ enum DefaultRouteMode {
         return [
           DnsRuleConfig(
             dnsServerName: dnsServerFake,
-            ruleName: al.dnsRuleNameCnProxyFake,
+            ruleName: al.dnsRuleNameAllDomainFake,
             includedTypes: [DnsType.DnsType_A, DnsType.DnsType_AAAA],
-            domainTags: [al.cnModeProxyDomains],
+            // domainTags: [al.cnModeProxyDomains],
           ),
           DnsRuleConfig(
             ruleName: al.dnsRuleNameCnProxy,
@@ -882,9 +882,9 @@ enum DefaultRouteMode {
         return [
           DnsRuleConfig(
             dnsServerName: dnsServerFake,
-            ruleName: al.dnsRuleNameProxyAllProxyFake,
+            ruleName: al.dnsRuleNameAllDomainFake,
             includedTypes: [DnsType.DnsType_A, DnsType.DnsType_AAAA],
-            domainTags: [al.proxyAllModeProxyDomains],
+            // domainTags: [al.proxyAllModeProxyDomains],
           ),
           DnsRuleConfig(
             ruleName: al.dnsRuleNameProxyAllProxy,

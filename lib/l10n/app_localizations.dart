@@ -2971,6 +2971,12 @@ abstract class AppLocalizations {
   /// **'CN Mode Proxy Domains(A/AAAA)'**
   String get dnsRuleNameCnProxyFake;
 
+  /// No description provided for @dnsRuleNameAllDomainFake.
+  ///
+  /// In en, this message translates to:
+  /// **'All Domains(A/AAAA)'**
+  String get dnsRuleNameAllDomainFake;
+
   /// No description provided for @dnsRuleNameCnProxy.
   ///
   /// In en, this message translates to:
@@ -3522,6 +3528,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Core does not share database with UI. Turn this on if database corruption happens.'**
   String get disableCoreDatabaseDesc;
+
+  /// No description provided for @hijackAllDns.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijack All DNS Queries'**
+  String get hijackAllDns;
+
+  /// No description provided for @hijackAllDnsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Handle all DNS queries, not only the ones sent to the default DNS servers of the network interface. Reconnects the VPN'**
+  String get hijackAllDnsDesc;
 
   /// No description provided for @bindToDefaultNic.
   ///
@@ -5022,6 +5040,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The dial timeout for direct connection. If failed to establish TCP connection within this timeout, the connection will fail.'**
   String get directDialingTimeoutHint;
+
+  /// No description provided for @directFallbackInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Fallback Interval'**
+  String get directFallbackInterval;
+
+  /// No description provided for @directFallbackIntervalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If a direct connection to an IP has not been established within this interval, the sniffed domain is also dialed and whichever connects first is used. 0 disables. Takes effect after reconnecting.'**
+  String get directFallbackIntervalHint;
 
   /// No description provided for @globalDialTimeout.
   ///

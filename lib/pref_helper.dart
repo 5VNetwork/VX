@@ -905,6 +905,17 @@ extension PrefHelperExtension on SharedPreferences {
     setBool('rejectQuicHysteria', enable);
   }
 
+  /// If true, all dns queries (port 53) entering the tun are hijacked by the
+  /// dns handler. Otherwise only queries sent to the tun's default dns
+  /// servers are hijacked. Takes effect on next config build.
+  bool get hijackAllDns {
+    return getBool('hijackAllDns') ?? true;
+  }
+
+  void setHijackAllDns(bool enable) {
+    setBool('hijackAllDns', enable);
+  }
+
   /// When true, the VPN core does not open the SQLite file directly; the UI
   /// owns the DB and the core reads via gRPC (Android remote DB).
   ///
@@ -1273,6 +1284,17 @@ extension PrefHelperExtension on SharedPreferences {
 
   void setDirectDialingTimeout(int timeout) {
     setInt('directDialingTimeout', timeout);
+  }
+
+  /// Seconds after which a direct dial to an ip that has not succeeded also
+  /// dials the sniffed domain, using whichever connects first. 0 disables.
+  /// Takes effect on next config build.
+  int get directFallbackInterval {
+    return getInt('directFallbackInterval') ?? 3;
+  }
+
+  void setDirectFallbackInterval(int seconds) {
+    setInt('directFallbackInterval', seconds);
   }
 
   int get globalDialTimeout {
