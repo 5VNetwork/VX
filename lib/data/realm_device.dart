@@ -71,42 +71,55 @@ class RealmDeviceService {
 
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) {
-      return;
+      throw StateError('Not signed in');
     }
 
     final urlForCloud = cloudEncryptionPassword.isNotEmpty
         ? encryptRealmUrl(realmUrl, cloudEncryptionPassword)
         : realmUrl;
 
-    final Map<String, dynamic> m = {
-      'user_id': userId,
-      'device_id': deviceId,
-      'name': name,
-      'realm_url': urlForCloud,
-      'updated_at': DateTime.now().toIso8601String(),
-    };
-    if (prefHelper.deviceIdRefreshTime == null) {
-      final body = {
-        'deviceId': deviceId,
-        'fcmToken': prefHelper.fcmToken,
-        'name': name,
-        'realmUrl': urlForCloud,
-      };
+    await _upsertDeviceRow(
+      userId: userId,
+      columns: {'name': name, 'realm_url': urlForCloud},
+      functionBody: {'name': name, 'realmUrl': urlForCloud},
+    );
+  }
+
+  /// Updates this device's row in `device_id_tokens`, creating it through the
+  /// `insert-deviceIdToken` edge function when it does not exist yet.
+  ///
+  /// The `deviceIdRefreshTime` pref is not a reliable signal that the row
+  /// exists (it may have been evicted by the 10-device limit, created under
+  /// another account, or the insert may have failed), and an UPDATE that
+  /// matches no rows succeeds silently. So the update returns the affected
+  /// rows and falls back to inserting when there are none.
+  Future<void> _upsertDeviceRow({
+    required String userId,
+    required Map<String, dynamic> columns,
+    required Map<String, dynamic> functionBody,
+  }) async {
+    final updated = await supabase
+        .from('device_id_tokens')
+        .update({
+          ...columns,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('device_id', deviceId)
+        .eq('user_id', userId)
+        .select('device_id');
+    if (updated.isEmpty) {
       final token = supabase.auth.currentSession?.accessToken ?? '';
       await supabase.functions.invoke(
         'insert-deviceIdToken',
         headers: {'Authorization': 'Bearer $token'},
-        body: jsonEncode(body),
+        body: jsonEncode({
+          'deviceId': deviceId,
+          'fcmToken': prefHelper.fcmToken,
+          ...functionBody,
+        }),
       );
-      prefHelper.setDeviceIdUpdateTime(DateTime.now());
-    } else {
-      await supabase
-          .from('device_id_tokens')
-          .update(m)
-          .eq('device_id', deviceId)
-          .eq('user_id', userId);
-      prefHelper.setDeviceIdUpdateTime(DateTime.now());
     }
+    prefHelper.setDeviceIdUpdateTime(DateTime.now());
   }
 
   Future<List<RealmPeerDevice>> fetchRealmPeerDevices() async {
@@ -151,33 +164,11 @@ class RealmDeviceService {
     }
     final deviceName =
         prefHelper.realmDeviceName ?? await defaultRealmDeviceName();
-    final Map<String, dynamic> m = {
-      'name': deviceName,
-      'file_transfer_url': urlForCloud,
-      'updated_at': DateTime.now().toIso8601String(),
-    };
-
-    if (prefHelper.deviceIdRefreshTime == null) {
-      final body = {
-        'deviceId': deviceId,
-        'fcmToken': prefHelper.fcmToken,
-        'name': deviceName,
-        'fileTransferUrl': urlForCloud,
-      };
-      final token = supabase.auth.currentSession?.accessToken ?? '';
-      await supabase.functions.invoke(
-        'insert-deviceIdToken',
-        headers: {'Authorization': 'Bearer $token'},
-        body: jsonEncode(body),
-      );
-      prefHelper.setDeviceIdUpdateTime(DateTime.now());
-    } else {
-      await supabase
-          .from('device_id_tokens')
-          .update(m)
-          .eq('device_id', deviceId)
-          .eq('user_id', userId);
-    }
+    await _upsertDeviceRow(
+      userId: userId,
+      columns: {'name': deviceName, 'file_transfer_url': urlForCloud},
+      functionBody: {'name': deviceName, 'fileTransferUrl': urlForCloud},
+    );
   }
 
   Future<void> deleteFileTransferUrl() async {

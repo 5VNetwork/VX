@@ -164,15 +164,29 @@ class SyncService with ChangeNotifier {
           DateTime.now().subtract(const Duration(days: 15)),
         ) ||
         (prefHelper.fcmToken != fcmToken)) {
+      final userId = supabase.auth.currentUser!.id;
       final Map<String, dynamic> m = {
-        'user_id': supabase.auth.currentUser!.id,
-        'device_id': deviceId,
         'updated_at': DateTime.now().toIso8601String(),
       };
       if (!errorGettingFcmToken) {
         m['fcm_token'] = fcmToken;
       }
-      supabase.from('device_id_tokens').update(m);
+      final updated = await supabase
+          .from('device_id_tokens')
+          .update(m)
+          .eq('device_id', deviceId)
+          .eq('user_id', userId)
+          .select('device_id');
+      if (updated.isEmpty) {
+        // Row is gone (evicted by the per-user limit, or registered under
+        // another account): recreate it.
+        final token = supabase.auth.currentSession?.accessToken ?? '';
+        await supabase.functions.invoke(
+          'insert-deviceIdToken',
+          headers: {'Authorization': 'Bearer $token'},
+          body: jsonEncode({'deviceId': deviceId, 'fcmToken': fcmToken}),
+        );
+      }
       prefHelper.setDeviceIdUpdateTime(DateTime.now());
     }
     if (!errorGettingFcmToken) {
