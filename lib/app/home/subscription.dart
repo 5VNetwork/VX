@@ -38,7 +38,10 @@ class _SubscriptionState extends State<_Subscription> {
       return const SizedBox();
     }
 
-    return _SubscriptionCard(subscription: subscription!);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10.0),
+      child: _SubscriptionCard(subscription: subscription!),
+    );
   }
 }
 
